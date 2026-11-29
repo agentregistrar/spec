@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://docs.agentregistrar.dev/protocol/agent-signup.schema.json",
+  "$id": "https://agentidentityprotocol.dev/schemas/agent-signup.schema.json",
   "title": "Agent Identity Protocol Relying Party Discovery (agent-signup.json)",
   "description": "Identity-only discovery document served at GET /.well-known/agent-signup.json. It is a parameter document, not a capability catalog: vendor capability surface (instance_catalog, endpoints.provision, endpoints.email_signup, endpoints.verify_otp, endpoints.broker_signup_receipt, SKUs/pricing/resource metadata) is forbidden and rejected. The v1.2 embedded `rp_attestation` carrier is removed and rejected; v1.3 publishes one optional `attestation` source object instead. Unknown additive identity fields and namespaced `extensions` metadata are allowed and preserved. Normative definition: agent-identity-protocol.md. Kept in lockstep with `AgentSignupDiscoverySchema` in this package (Zod is the source of truth).",
   "type": "object",

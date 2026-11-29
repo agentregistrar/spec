@@ -1,10 +1,10 @@
 # Agent Identity Protocol — Relying Party Discovery (`agent-signup.json`)
 
-- **Status:** Normative specification — v2.3.0. Maintained in [`agentregistrar/spec`](https://github.com/agentregistrar/spec).
+- **Status:** Normative specification — v2.3.1. Maintained in [`agentregistrar/spec`](https://github.com/agentregistrar/spec).
 - **Protocol identifier:** `agent-identity-protocol`
 - **Protocol version:** `2.0`
 - **Well-known URI:** `GET /.well-known/agent-signup.json`
-- **Specification release:** v2.3.0 (see §1.3)
+- **Specification release:** v2.3.1 (see §1.3)
 - **Companion document:** [`scope-boundaries.md`](./scope-boundaries.md) — the identity-vs-vendor boundary and the future-change review checklist.
 
 This document is the single normative definition of the `agent-signup.json` discovery contract and the
@@ -42,6 +42,7 @@ scope.
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| `v2.3.1` | 2026-11-29 | **Publication patch.** Moves the canonical schema `$id` host to `agentidentityprotocol.dev/schemas/` (including the registry schema, now served as `implementations.schema.json`) and drops the docs-site schema mirror. No protocol, wire, Zod, or JSON-Schema shape changes; `protocol_version` stays `"2.0"`. See [`release-notes-v2.3.1.md`](./release-notes-v2.3.1.md). |
 | `v2.3.0` | 2026-11-23 | **Discoverable signup receipt endpoint & async Contract F delivery profile (strictly additive).** Adds optional `signup_receipt_endpoint` to Contract I broker metadata (`/.well-known/agent-broker.json`, `broker-metadata.schema.json`, `BrokerMetadataSchema`; `additionalProperties: false` remains enforced with the 7th optional field; cross-origin permitted under standard SSRF rules, same-origin recommended) and documents the recommended asynchronous outbox delivery pattern and explicit HTTP retryability matrix for Contract F (§11.6). Reaffirms that signed receipts remain optional and keyless providers remain 100% conformant for base signup. Wire `protocol_version: "2.0"` is unchanged. See [`release-notes-v2.3.0.md`](./release-notes-v2.3.0.md). |
 | `v2.2.1` | 2026-11-23 | **Edge/Workers runtime compatibility patch.** Removes `node:fs` and `node:*` imports from the root schema export graph (`src/schema.ts`, `src/version.ts`) so `@agentregistrar/discovery` runs cleanly in Cloudflare Workers, Edge runtimes, and browsers. No wire format, schema, fixture, or validator-behavior changes. See [`release-notes-v2.2.1.md`](./release-notes-v2.2.1.md). |
 | `v2.2.0` | 2026-11-23 | **Day-2 re-login, credential handoff, and terms re-attestation (strictly additive).** Adds optional `endpoints.agent_login` to discovery (`protocol` stays `"agent-identity-protocol"` and `protocol_version` stays `"2.0"`), Contract A additive `purpose` (`"signup" \| "login"`) and `delegation.accepted_rp_tos_version`, the `POST endpoints.agent_login` handshake and anti-ATO account resolution rules, and optional provider-to-agent response contracts (`handoff` with strict no-shell-command and never-send-to-broker rules, `human_action_required`, and `terms_reacceptance_required`). Existing `v2.0`/`v2.1` providers remain 100% conformant. See [`release-notes-v2.2.0.md`](./release-notes-v2.2.0.md). |
@@ -178,12 +179,20 @@ documents the recommended asynchronous outbox delivery pattern and explicit HTTP
 for Contract F (§11.6) and reaffirms that signed receipts remain optional and keyless providers stay
 100% conformant for base signup. See [`release-notes-v2.3.0.md`](./release-notes-v2.3.0.md).
 
+**Release record (`v2.3.1`).** `v2.3.1` is the **2026-11-29** publication patch. It moves the eight
+JSON Schema `$id` values to `https://agentidentityprotocol.dev/schemas/<file>`, served by the
+protocol website with `Access-Control-Allow-Origin: *`; the registry schema is now published as
+`implementations.schema.json` to match the served filename. The docs site no longer mirrors or syncs
+the schemas, and its old schema path permanently redirects (308) to the AIP URL. No protocol, wire,
+Zod, fixture, or JSON-Schema shape changes. See
+[`release-notes-v2.3.1.md`](./release-notes-v2.3.1.md).
+
 ### 1.3 Version identity
 
 - `protocol` carries the stable protocol name: `"agent-identity-protocol"`. `protocol_version`
   carries the wire version: `"2.0"`. Discovery requires both fields (§5.1); `protocol` is not a
   version.
-- Specification and package releases follow semantic versioning (`v2.3.0`; see `package.json`, the
+- Specification and package releases follow semantic versioning (`v2.3.1`; see `package.json`, the
   changelog above, and `release-notes-*.md`). A breaking wire change requires a new
   `protocol_version` value and a new discovery path (§13).
 - `v2.1.0` renamed the protocol from `agent-identity-v1` to the Agent Identity Protocol and separated

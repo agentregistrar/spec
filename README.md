@@ -21,6 +21,7 @@ vendor catalog, provisioning, or resource surface in the protocol.
 | [`scope-boundaries.md`](./scope-boundaries.md) | Identity-vs-vendor scope rulebook, including RP identity, and the future-change checklist. |
 | [`implementing-agent-identity-protocol.md`](./implementing-agent-identity-protocol.md) | Relying Party implementation guide (provider identity, attestation modes, receipts, abuse). |
 | [`validator.md`](./validator.md) | Conformance, attestation, fixture, and registry validator guide. |
+| [`release-notes-v2.3.1.md`](./release-notes-v2.3.1.md) | Release notes for the `v2.3.1` schema `$id` host move to `agentidentityprotocol.dev`. |
 | [`release-notes-v2.3.0.md`](./release-notes-v2.3.0.md) | Release notes for the `v2.3.0` discoverable `signup_receipt_endpoint` and async Contract F delivery release. |
 | [`release-notes-v2.2.1.md`](./release-notes-v2.2.1.md) | Release notes for the `v2.2.1` Edge/Workers compatibility patch. |
 | [`release-notes-v2.2.0.md`](./release-notes-v2.2.0.md) | Release notes for the `v2.2.0` Day-2 re-login, credential handoff, and terms re-attestation release. |
@@ -158,6 +159,13 @@ repository ruleset, which blocks updates and deletions of matching tags.
 
 ## Specification release
 
+The **`v2.3.1`** release is a publication patch: it moves the eight JSON Schema `$id` values to
+`https://agentidentityprotocol.dev/schemas/<file>` (including the registry schema, served as
+`implementations.schema.json`) and removes the docs-site schema mirror. The protocol website serves
+the schemas with `Access-Control-Allow-Origin: *`; the old docs path permanently redirects there.
+There are no wire, protocol, Zod, or JSON-Schema shape changes. See the
+[v2.3.1 release notes](./release-notes-v2.3.1.md).
+
 The **`v2.3.0`** release is a strictly additive minor revision within `protocol_version: "2.0"`: it
 adds optional `signup_receipt_endpoint` to Contract I broker metadata
 (`/.well-known/agent-broker.json`, `broker-metadata.schema.json`, `BrokerMetadataSchema`, keeping
@@ -238,8 +246,8 @@ published at <https://agentidentityprotocol.dev>, generated from tagged releases
 - Validator guide: <https://agentidentityprotocol.dev/validate/>
 - Release notes & changelog: <https://agentidentityprotocol.dev/releases/>
 - FAQ: <https://agentidentityprotocol.dev/faq/>
-- JSON Schemas (static downloads): <https://agentidentityprotocol.dev/schemas/agent-signup.schema.json>
-  (current schema `$id`s remain served at `https://docs.agentregistrar.dev/protocol/*.schema.json`)
+- JSON Schemas (static downloads and canonical `$id`s): <https://agentidentityprotocol.dev/schemas/agent-signup.schema.json>
+  (all eight schemas at `https://agentidentityprotocol.dev/schemas/<file>`, served with CORS)
 - Usage and integration guides: <https://docs.agentregistrar.dev>
 - Agent Registrar product and service: <https://agentregistrar.dev>
 
