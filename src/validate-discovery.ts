@@ -466,6 +466,7 @@ const ALLOWED_TOP_LEVEL_FIELDS = new Set([
   "provider_url",
   "contact",
   "updated_at",
+  "signing_algs_supported",
   "issuer_allowlist",
   "required_scopes",
   "terms",
@@ -738,13 +739,20 @@ function checkOptionalFields(document: Record<string, unknown>): Check {
       problems.push("updated_at must be a valid RFC 3339 date-time");
     }
   }
+  if ("signing_algs_supported" in document) {
+    if (!AgentSignupDiscoverySchema.shape.signing_algs_supported.safeParse(document.signing_algs_supported).success) {
+      problems.push(
+        "signing_algs_supported must be a non-empty, unique array of whitespace-free JWS alg strings",
+      );
+    }
+  }
   if (problems.length > 0) {
     return fail("field.optional", "optional fields", problems.join("; "));
   }
   return ok(
     "field.optional",
     "optional fields",
-    "optional spec, provider_url, contact, and updated_at have valid shapes",
+    "optional spec, provider_url, contact, updated_at, and signing_algs_supported have valid shapes",
   );
 }
 

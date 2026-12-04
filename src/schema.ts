@@ -227,6 +227,21 @@ const iso8601Timestamp = z
   .string()
   .datetime({ offset: true, message: "must be a valid RFC 3339 date-time" });
 
+/** Non-empty, unique list of whitespace-free JWS `alg` identifiers (spec §5.2, §10, §16.1). */
+const signingAlgsSupported = z
+  .array(
+    z
+      .string()
+      .min(1)
+      .refine((value) => !/\s/.test(value), {
+        message: "must be a whitespace-free JWS algorithm identifier",
+      }),
+  )
+  .min(1, "signing_algs_supported must contain at least one algorithm")
+  .refine((values) => new Set(values).size === values.length, {
+    message: "signing_algs_supported entries must be unique",
+  });
+
 /**
  * Identity-only v1 discovery document served at `/.well-known/agent-signup.json`.
  *
@@ -264,6 +279,7 @@ export const AgentSignupDiscoverySchema = z
     provider_url: absoluteProtocolUrl.optional(),
     contact: contact.optional(),
     updated_at: iso8601Timestamp.optional(),
+    signing_algs_supported: signingAlgsSupported.optional(),
 
     issuer_allowlist: z
       .array(issuerOrigin)
@@ -575,7 +591,8 @@ const metadataContact = z.string().min(1).refine(
  * `GET /.well-known/agent-broker.json` (spec §16.1). The six core fields
  * (`issuer`, `jwks_uri`, `attestation_status_uri`, `abuse_endpoint`,
  * `protocol_versions`, `contact`) are REQUIRED; `signup_receipt_endpoint`
- * (v2.3.0) is OPTIONAL. Unknown fields are not permitted (`.strict()`).
+ * (v2.3.0) and `signing_algs_supported` (v2.4.0) are OPTIONAL. Unknown fields
+ * are not permitted (`.strict()`).
  * `jwks_uri` must be same-origin with `issuer`; a cross-origin value
  * invalidates the document. Cross-origin `attestation_status_uri`,
  * `abuse_endpoint`, and `signup_receipt_endpoint` are permitted under standard
@@ -598,6 +615,7 @@ export const BrokerMetadataSchema = z
         (values) => values.includes(PROTOCOL_VERSION),
         `must contain "${PROTOCOL_VERSION}"`,
       ),
+    signing_algs_supported: signingAlgsSupported.optional(),
     contact: metadataContact,
   })
   .strict()

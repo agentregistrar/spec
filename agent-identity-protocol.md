@@ -382,6 +382,7 @@ Agent                         Broker                         Relying Party
 | `provider_url` | **OPTIONAL** | Canonical service URL. |
 | `contact` | **OPTIONAL** | Security/abuse/legal contact (email or URL). |
 | `updated_at` | **OPTIONAL** | ISO 8601 timestamp for human/debuggability. Not a freshness signal for ToS. |
+| `signing_algs_supported` | **OPTIONAL** | Non-empty, unique array of whitespace-free JWS `alg` strings (for example `["EdDSA"]`) advertising supported signing algorithms for crypto-agility (`v2.4.0`; §10). Defaults to `["EdDSA"]` when omitted. |
 | `extensions` | **OPTIONAL** | Non-capability vendor metadata keyed by reverse-DNS namespace (for example `dev.vaporcloud`). It **MUST NOT** be used to advertise provisioning, catalogs, SKUs, or resource endpoints. |
 | `attestation` | **OPTIONAL** | The Contract G attestation **source**: `{ "mode": "broker" \| "provider", "uri": "<stable absolute URL>" }`. It names a URI that serves the source document `{ "attestation": "<compact JWS>" }` (§14.4); it does not carry the JWT. Absence is conformant and means **unverified**. A malformed object, a non-HTTPS or relative `uri`, a credentialed or fragment-bearing `uri`, or a host that fails the mode binding (§5.4) is a **conformance** error. A well-formed source whose JWT fails verification, is expired, is suspended, or is unreachable is a **verification** result, never a conformance failure. |
 
@@ -410,6 +411,8 @@ discovery document is a **parameter document, not a capability catalog**. A conf
 - `issuer_allowlist` entries **MUST** be absolute origins with no path, query, fragment, or wildcard,
   and no duplicate after trailing-slash normalization.
 - `required_scopes` entries **MUST** be non-empty strings and unique.
+- `signing_algs_supported`, when present, **MUST** be a non-empty array of unique, non-empty,
+  whitespace-free JWS `alg` strings. When omitted, consumers **MUST** assume the default `["EdDSA"]` (§10).
 - URLs advertised for `terms.url`, `endpoints.agent_signup`, `endpoints.agent_login`,
   `provider_url`, and `spec` **MUST** be absolute; protocol-level URLs **MUST** be HTTPS except the
   documented localhost development exception.
@@ -925,6 +928,17 @@ are part of this specification:
   and be safe to cache.
 - Assertions **MUST** follow **Contract A**: Ed25519 (`EdDSA`) signatures with a stable `kid`, a single
   string `aud`, and `iss`, `jti`, `iat`, `exp`, `agent`, `human`, and `delegation` claims.
+- **Crypto-agility and JWKS handling (`v2.4.0`):**
+  - Issuers and Relying Parties **MAY** advertise `signing_algs_supported` (§5.2, §16.1) as a
+    non-empty, unique list of whitespace-free JWS `alg` strings; when omitted, `signing_algs_supported`
+    defaults to `["EdDSA"]`.
+  - JWKS verifiers **MUST** ignore unknown or unsupported `kty`, `crv`, or `alg` entries in
+    `/.well-known/jwks.json` without failing the JWKS load, allowing issuers to publish mixed or
+    future algorithm keys alongside currently supported keys.
+  - JWKS verifiers **MUST** enforce an explicit algorithm allowlist on verified tokens (never accepting
+    `alg: "none"` or mismatched key types).
+  - JWKS verifiers **SHOULD** support JWKS responses up to at least **256 KiB** to accommodate future
+    multi-KB post-quantum keys.
 - The Broker **MUST NOT** mint an assertion when the human is unverified, the Master ToS is unsigned,
   the agent is revoked, or the requested scopes exceed the delegation.
 - The Broker **MUST** fetch the current provider terms from `terms.url`, compute the accepted hash over
@@ -1608,8 +1622,8 @@ when preparing a receipt-signed flow); it does not block attestation issuance in
 ### 16.1 Broker metadata
 
 `GET /.well-known/agent-broker.json`, `Content-Type: application/json`, HTTPS, no authentication. Six
-core fields are **REQUIRED**, `signup_receipt_endpoint` (`v2.3.0`) is **OPTIONAL**, and unknown
-fields are not permitted (`additionalProperties: false`):
+core fields are **REQUIRED**, `signup_receipt_endpoint` (`v2.3.0`) and `signing_algs_supported`
+(`v2.4.0`) are **OPTIONAL**, and unknown fields are not permitted (`additionalProperties: false`):
 
 | Field | Requirement | Rule |
 | :--- | :--- | :--- |
@@ -1619,6 +1633,7 @@ fields are not permitted (`additionalProperties: false`):
 | `abuse_endpoint` | REQUIRED | Absolute HTTPS URL (no userinfo) accepting Contract D.2 (§11.5). |
 | `signup_receipt_endpoint` | OPTIONAL (`v2.3.0`) | Absolute HTTPS URL (no userinfo) accepting Contract F authenticated signup receipts (§11.6). |
 | `protocol_versions` | REQUIRED | Non-empty, unique, **MUST** contain `"2.0"`. |
+| `signing_algs_supported` | OPTIONAL (`v2.4.0`) | Non-empty, unique array of whitespace-free JWS `alg` strings (defaults to `["EdDSA"]` when omitted; §10). |
 | `contact` | REQUIRED | Email address or absolute HTTPS URL. |
 
 - `issuer` differing from the document origin **invalidates the document**. `issuer` is a canonical

@@ -93,6 +93,17 @@
         "const": "tos:accept"
       }
     },
+    "signing_algs_supported": {
+      "description": "Optional non-empty, unique list of JWS `alg` values accepted by this Relying Party / advertised for crypto-agility (v2.4.0; spec §5.2 / §10); defaults to `[\"EdDSA\"]` when omitted.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^\\S+$"
+      }
+    },
     "terms": {
       "description": "The Terms of Service the agent is accepting. Providers host their own terms document at url; the broker fetches url at signup time to record a cryptographic hash of the accepted bytes.",
       "type": "object",
