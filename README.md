@@ -248,7 +248,7 @@ published at <https://agentidentityprotocol.dev>, generated from tagged releases
 - FAQ: <https://agentidentityprotocol.dev/faq/>
 - JSON Schemas (static downloads and canonical `$id`s): <https://agentidentityprotocol.dev/schemas/agent-signup.schema.json>
   (all eight schemas at `https://agentidentityprotocol.dev/schemas/<file>`, served with CORS)
-- Usage and integration guides: <https://docs.agentregistrar.dev>
+- Usage and integration guides: <https://agentregistrar.dev/docs/>
 - Agent Registrar product and service: <https://agentregistrar.dev>
 
 ## Contributing
