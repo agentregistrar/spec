@@ -1,10 +1,10 @@
 # Agent Identity Protocol — Relying Party Discovery (`agent-signup.json`)
 
-- **Status:** Normative specification — v2.3.1. Maintained in [`agentregistrar/spec`](https://github.com/agentregistrar/spec).
+- **Status:** Normative specification — v2.4.0. Maintained in [`agentregistrar/spec`](https://github.com/agentregistrar/spec).
 - **Protocol identifier:** `agent-identity-protocol`
 - **Protocol version:** `2.0`
 - **Well-known URI:** `GET /.well-known/agent-signup.json`
-- **Specification release:** v2.3.1 (see §1.3)
+- **Specification release:** v2.4.0 (see §1.3)
 - **Companion document:** [`scope-boundaries.md`](./scope-boundaries.md) — the identity-vs-vendor boundary and the future-change review checklist.
 
 This document is the single normative definition of the `agent-signup.json` discovery contract and the
@@ -42,6 +42,7 @@ scope.
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| `v2.4.0` | 2026-12-04 | **Crypto-agility metadata and JWKS unknown-key tolerance (strictly additive).** Adds optional `signing_algs_supported` (non-empty, unique array of whitespace-free JWS `alg` strings, defaulting to `["EdDSA"]` when omitted) to discovery (`/.well-known/agent-signup.json`, `agent-signup.schema.json`, `AgentSignupDiscoverySchema`, §5.2) and Contract I broker metadata (`/.well-known/agent-broker.json`, `broker-metadata.schema.json`, `BrokerMetadataSchema`, §16.1), and adds normative JWKS unknown-key tolerance, explicit algorithm allowlist, and 256 KiB JWKS response-size guidance in §10. `protocol_version` remains `"2.0"` and existing documents remain 100% conformant. See [`release-notes-v2.4.0.md`](./release-notes-v2.4.0.md). |
 | `v2.3.1` | 2026-11-29 | **Publication patch.** Moves the canonical schema `$id` host to `agentidentityprotocol.dev/schemas/` (including the registry schema, now served as `implementations.schema.json`) and drops the docs-site schema mirror. No protocol, wire, Zod, or JSON-Schema shape changes; `protocol_version` stays `"2.0"`. See [`release-notes-v2.3.1.md`](./release-notes-v2.3.1.md). |
 | `v2.3.0` | 2026-11-23 | **Discoverable signup receipt endpoint & async Contract F delivery profile (strictly additive).** Adds optional `signup_receipt_endpoint` to Contract I broker metadata (`/.well-known/agent-broker.json`, `broker-metadata.schema.json`, `BrokerMetadataSchema`; `additionalProperties: false` remains enforced with the 7th optional field; cross-origin permitted under standard SSRF rules, same-origin recommended) and documents the recommended asynchronous outbox delivery pattern and explicit HTTP retryability matrix for Contract F (§11.6). Reaffirms that signed receipts remain optional and keyless providers remain 100% conformant for base signup. Wire `protocol_version: "2.0"` is unchanged. See [`release-notes-v2.3.0.md`](./release-notes-v2.3.0.md). |
 | `v2.2.1` | 2026-11-23 | **Edge/Workers runtime compatibility patch.** Removes `node:fs` and `node:*` imports from the root schema export graph (`src/schema.ts`, `src/version.ts`) so `@agentregistrar/discovery` runs cleanly in Cloudflare Workers, Edge runtimes, and browsers. No wire format, schema, fixture, or validator-behavior changes. See [`release-notes-v2.2.1.md`](./release-notes-v2.2.1.md). |
